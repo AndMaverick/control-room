@@ -10,7 +10,7 @@ You have a $12 million AI program. Choose an environment (a global investment ba
 |---|---|---|
 | Cost escalation | [model.ledger](https://github.com/AndMaverick/model.ledger) | Records usage events, flags spend spikes, reports budget breaches |
 | Input compromise | [guard.rails](https://github.com/AndMaverick/guard.rails) | Scores a prompt injection, redacts PII, returns a policy verdict |
-| Performance degradation | [drift.watch](https://github.com/AndMaverick/drift.watch) | PSI and KS drift on evaluation scores and label mix |
+| Performance degradation | drift.watch (proprietary; its published MIT baseline, v0.1.0, runs here from [py/drift_watch](py/drift_watch/__init__.py)) | PSI and KS drift on evaluation scores and label mix |
 | Jurisdictional exposure | [sovereign.map](https://github.com/AndMaverick/sovereign.map) | Checks data flows against residency rules |
 | Economic deterioration | [roi.lens](https://github.com/AndMaverick/roi.lens) | Re-runs the return as a range, before and after |
 
@@ -21,7 +21,7 @@ Two more rooms share the same identity: **The Receipts** (an archive of public p
 - **Synthetic data, real execution.** Scenario inputs are made up and seeded. Results are produced by the tools. The page tags each item as a scenario input, an executed result, or arithmetic done by the harness, with the formula shown.
 - **Nothing is hard-coded to look live.** Change an assumption and the numbers change. The test suite checks that displayed headlines match the recorded tool output, and that results respond to inputs.
 - **Browser equals native.** tests/browser_equals_native.py runs every scenario in Python on your machine and in the browser, and asserts identical output.
-- **The code on the page is the code on GitHub.** The Verify button downloads each tool's source file from GitHub and compares it with the copy running in the page.
+- **The code on the page is the code on GitHub.** The Verify button downloads each tool's source file from GitHub (for drift.watch, the baseline published in this repository) and compares it with the copy running in the page.
 - **Limits are shown.** guard.rails is a pattern heuristic. The Control Room feeds it a paraphrased attack that it misses, on purpose.
 - **Prices are synthetic tiers**, not any vendor's rates. Outputs are modelled outlooks, not forecasts or financial advice.
 

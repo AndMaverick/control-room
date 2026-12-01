@@ -1,7 +1,7 @@
 /* The Control Room: scenario choice, simulated incident sequence, real tool execution. */
 (function () {
   "use strict";
-  const { fmt, esc, pretty, links, TOOLS, reduced } = CR;
+  const { fmt, esc, pretty, links, TOOLS, reduced, PROPRIETARY } = CR;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   CR.mountNav("index.html");
@@ -272,7 +272,7 @@
         ${r.executed.map((c) => `<div><span class="tag exec">Executed</span><div class="call">${esc(c.call)}</div><div class="result">${esc(pretty(c.result))}</div>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div>`).join("")}
         <details class="src"><summary>Derived by the harness</summary><table class="t"><tbody>${r.derived.map((d) => `<tr><td>${esc(d.label)}</td><td class="r">${fmtDerived(d)}</td><td class="dim">${esc(d.how)}</td></tr>`).join("")}</tbody></table></details>
         <div class="links"><a href="${links.source(tool)}">Source code</a><a href="${links.repo(tool)}#readme">Architecture and design</a><a href="${links.tests(tool)}">Reproduce: the tests</a><a href="${links.essay(t.essay, "findings-" + tool)}">Related writing: ${esc(CR.ESSAYS[t.essay][0])}</a></div>
-        <details class="src"><summary>Run it yourself</summary><div class="call">git clone ${links.repo(tool)}\ncd ${tool}\npython -m unittest discover -s tests -t . -v</div></details></article>`;
+        ${PROPRIETARY.has(tool) ? `<p class="dim" style="margin-top:10px;font-size:13px">${esc(tool)} is a proprietary AndMaverick product. This page runs its published MIT baseline, which stays in this repository.</p><details class="src"><summary>Run it yourself</summary><div class="call">git clone https://github.com/AndMaverick/control-room\ncd control-room\npython -m unittest discover -s tests -t . -v</div></details>` : `<details class="src"><summary>Run it yourself</summary><div class="call">git clone ${links.repo(tool)}\ncd ${tool}\npython -m unittest discover -s tests -t . -v</div></details>`}</article>`;
     }).join("");
     $("#rooms-links").innerHTML = [
       ["receipts.html", "The Receipts", "The professional and published history behind the engineering, with sources."],

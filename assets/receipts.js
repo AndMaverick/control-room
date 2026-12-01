@@ -59,7 +59,7 @@
     const threads = section("III", "The questions I keep working on", "Each essay asks a question. Each set of repositories explores part of it in code. Open one thread at a time.",
       THREADS.filter((t) => !f || t.theme === f).map((t) => `<div class="panel pad" style="margin-top:22px" id="thread-${t.theme}"><p class="eyebrow">${THEMES[t.theme]}</p><h3 style="margin:10px 0 12px;font-size:clamp(26px,3vw,38px)">${esc(t.question)}</h3>
         <div class="ev">${evTag("published", [links.essay(t.essay, "receipts-" + t.theme), ESSAYS[t.essay][0]])}</div>
-        <div class="ev" style="margin-top:16px">${t.repos.map((r) => `<a class="chip" href="${links.repo(r)}" style="border-bottom:1px solid var(--line)">${r}${INTEGRATED.has(r) ? " ·&nbsp;runs in the Control Room" : ""}</a>`).join("")}</div>
+        <div class="ev" style="margin-top:16px">${t.repos.map((r) => CR.PROPRIETARY.has(r) ? `<span class="chip" style="border-bottom:1px solid var(--line)">${r} ·&nbsp;proprietary${INTEGRATED.has(r) ? " ·&nbsp;MIT baseline runs in the Control Room" : ""}</span>` : `<a class="chip" href="${links.repo(r)}" style="border-bottom:1px solid var(--line)">${r}${INTEGRATED.has(r) ? " ·&nbsp;runs in the Control Room" : ""}</a>`).join("")}</div>
         ${t.room ? `<p style="margin:20px 0 0"><a href="index.html">Watch this problem unfold in the Control Room</a></p>` : ""}</div>`).join(""));
     $("#archive").innerHTML = inst + press + threads;
   }

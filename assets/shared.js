@@ -12,6 +12,10 @@
     passport: ["Your AI Has a Passport Problem", "https://blog.andmaverick.com/your-ai-has-a-passport-problem"],
     language: ["The Language They Did Not Build For", "https://blog.andmaverick.com/the-language-they-did-not-build-for"],
   };
+  /* Proprietary AndMaverick products. Their repositories are private. Where a demo runs one, it runs the
+     published MIT baseline, which is kept in this repository under py/, so the page needs nothing private. */
+  const PROPRIETARY = new Set(["eval.forge", "agent.trace", "context.engine", "route.sense", "drift.watch", "prompt.vault"]);
+  const SELF = "https://github.com/AndMaverick/control-room/";
   const TOOLS = {
     "model.ledger": { pkg: "model_ledger", essay: "meter", role: "Cost accounting", line: "Token and dollar accounting by team and model, with budget breaches and spike detection." },
     "guard.rails": { pkg: "guard_rails", essay: "agent", role: "Input safety", line: "PII redaction, prompt injection scoring, and policy verdicts." },
@@ -40,9 +44,10 @@
     book: (c, camp) => utm(CALENDLY, c, camp),
     mao: (c, camp) => utm(MAO_INDEX, c, camp),
     essay: (k, c) => utm(ESSAYS[k][1], c || "essay-" + k, "controlroom"),
-    repo: (name) => REPO + name,
-    source: (name) => REPO + name + "/blob/main/" + TOOLS[name].pkg + "/__init__.py",
-    tests: (name) => REPO + name + "/blob/main/tests/test_" + TOOLS[name].pkg + ".py",
+    repo: (name) => PROPRIETARY.has(name) ? SELF : REPO + name,
+    source: (name) => PROPRIETARY.has(name) ? SELF + "blob/main/py/" + TOOLS[name].pkg + "/__init__.py" : REPO + name + "/blob/main/" + TOOLS[name].pkg + "/__init__.py",
+    tests: (name) => PROPRIETARY.has(name) ? SELF + "blob/main/tests/test_harness.py" : REPO + name + "/blob/main/tests/test_" + TOOLS[name].pkg + ".py",
+    raw: (name) => PROPRIETARY.has(name) ? "https://raw.githubusercontent.com/AndMaverick/control-room/main/py/" + TOOLS[name].pkg + "/__init__.py" : "https://raw.githubusercontent.com/AndMaverick/" + name + "/main/" + TOOLS[name].pkg + "/__init__.py",
   };
 
   const fmt = {
@@ -178,7 +183,7 @@ def mdq(payload):
       const local = engine.sources[t.pkg + "/__init__.py"];
       if (!local) continue;
       try {
-        const remote = await (await fetch("https://raw.githubusercontent.com/AndMaverick/" + name + "/main/" + t.pkg + "/__init__.py", { cache: "no-cache" })).text();
+        const remote = await (await fetch(links.raw(name), { cache: "no-cache" })).text();
         out.push({ name, file, match: (await sha256(remote)) === (await sha256(local)), hash: (await sha256(local)).slice(0, 12) });
       } catch (e) { out.push({ name, file, match: null, hash: "", error: String(e) }); }
     }
@@ -197,5 +202,5 @@ def mdq(payload):
     document.body.prepend(skip);
   }
 
-  window.CR = { TOOLS, ESSAYS, links, fmt, reduced, countTo, esc, pretty, loadEngine, verifyAgainstGitHub, mountNav, inbound };
+  window.CR = { PROPRIETARY, TOOLS, ESSAYS, links, fmt, reduced, countTo, esc, pretty, loadEngine, verifyAgainstGitHub, mountNav, inbound };
 })();
