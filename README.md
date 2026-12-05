@@ -1,10 +1,10 @@
 # The AndMaverick Control Room
 
-A private demonstration of what happens when enterprise AI goes wrong, and how real, inspectable engineering catches it.
+An executive Control Room for AI under pressure. See the architecture, the failure paths, and the cost of decisions made without operating control.
 
 **Live: https://andmaverick.github.io/control-room/**
 
-You have a $12 million AI program. Choose an environment (a global investment bank, a sovereign government program, or an AI company scaling to 10 million users), break the system, and watch five of the AndMaverick tools diagnose a simulated production failure. Every analytical result on the page is the return value of a real function call, running in your browser.
+You have a $12 million AI program. Choose a global investment bank, a sovereign government program, or an AI company scaling to 10 million users. Introduce a failure and watch five AndMaverick tools respond in your browser. The scenario uses synthetic data. The tools execute real code, show their inputs and outputs, and let you verify the source against GitHub.
 
 | Incident | Tool that runs | What it does here |
 |---|---|---|
@@ -51,9 +51,9 @@ python -I -m unittest discover -s tests -t . -v
 
 No cookies. What a visitor explores is kept in their own browser tab (sessionStorage) so a private architecture review inquiry can carry that context, and it leaves the tab only in an inquiry the visitor chooses to submit. Third-party requests are the jsDelivr CDN (runtime and fonts) and Google Analytics, loaded in consent-denied, cookieless mode against the property already on andmaverick.com. Events are categorical and carry no personal data. Outbound links to andmaverick.com and the booking page carry `utm_source=controlroom`, a medium, a campaign (the scenario or room) and a content label for the button, plus the visitor's inbound `utm_source` as `utm_term` when they arrived from a tagged link. Attribution therefore lands in the analytics already running on andmaverick.com, and this site stores nothing itself. The Verify button, when clicked, requests files from raw.githubusercontent.com.
 
-## The Private Architecture Review and the commercial funnel
+## Bring the same questions to your own system
 
-The principal invitation after the simulation is **Request a private architecture review**. It is also reachable from The Million Dollar Question, The Receipts and the GitHub profile (a link ending in `#review` opens it directly).
+The Control Room ends with a direct invitation to apply the same architectural scrutiny to your own program. A private architecture review puts your investment decision, system design, and launch gates under the same light.
 
 The visitor completes the form, reviews exactly what accompanies it, presses **Submit inquiry** and stays inside the experience. The confirmation, "Your inquiry has been received", appears only after the inquiry service confirms receipt. If delivery fails, everything they wrote is kept and they can retry; the retry reuses the same reference so it can never count twice.
 
