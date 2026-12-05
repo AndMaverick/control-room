@@ -85,3 +85,16 @@ select * from inquiry_funnel;   -- inquiries, qualified, proposals, won, by sour
 ```
 
 Compare `par_confirmed` events in GA4 with rows in the table to catch any submission that was confirmed but not stored.
+
+<!-- connected-work:start -->
+## Connected work
+
+Part of **Judgment** in the AndMaverick body of work. What to build, buy, fund or stop, decided before the spend.
+
+**Next to this:**
+
+- [drift.watch](https://github.com/AndMaverick/drift.watch). The published drift.watch baseline runs inside the Control Room.
+- [guard.rails](https://github.com/AndMaverick/guard.rails). guard.rails is one of the tools the Control Room runs, including the attack it misses on purpose.
+
+[The whole map](https://github.com/AndMaverick/AndMaverick#how-it-connects)
+<!-- connected-work:end -->
