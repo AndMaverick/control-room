@@ -24,7 +24,7 @@ https://andmaverick.github.io/control-room/call-it/
 2. Scan the games, market context and news in one place.
 3. Make a call before the final score.
 4. Come back for the result and see your accuracy, points and streak.
-5. Share your record with the group chat.
+5. Challenge a friend with a share link. They lock their side and you can compare receipts after the final score.
 
 ## Six-month attention window
 
