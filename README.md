@@ -16,6 +16,10 @@ You have a $12 million AI program. Choose a global investment bank, a sovereign 
 
 Two more rooms share the same identity: **The Receipts** (an archive of public professional record, each entry labelled with what kind of evidence it is) and **The Million Dollar Question** (your own assumptions through model.ledger, roi.lens and build.buy, with a downloadable executive report).
 
+## ProofGate
+
+[ProofGate](proof-gate/README.md) is a deterministic merge gate for agent-produced changes. It checks changed paths against a scope contract, requires evidence files and risk-based approval declarations, and emits an offline PASS/HOLD receipt with a reproducible fingerprint.
+
 ## Honest by construction
 
 - **Synthetic data, real execution.** Scenario inputs are made up and seeded. Results are produced by the tools. The page tags each item as a scenario input, an executed result, or arithmetic done by the harness, with the formula shown.
@@ -93,6 +97,7 @@ Part of **Judgment** in the AndMaverick body of work. What to build, buy, fund o
 
 **Next to this:**
 
+- [proof-gate](proof-gate/README.md). A deterministic scope and evidence gate for agent-produced changes.
 - [drift.watch](https://github.com/AndMaverick/drift.watch). The published drift.watch baseline runs inside the Control Room.
 - [guard.rails](https://github.com/AndMaverick/guard.rails). guard.rails is one of the tools the Control Room runs, including the attack it misses on purpose.
 
