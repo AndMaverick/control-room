@@ -56,7 +56,7 @@ button{font-family:inherit;border:0;cursor:pointer}
 <div class="modal" id="modal"><div class="dialog" id="dialog"></div></div>
 </div>
 <script>
-const canvas=document.getElementById("world"),ctx=canvas.getContext("2d"),mcanvas=document.getElementById("map"),mctx=mcanvas.getContext("2d");
+const $=id=>document.getElementById(id);\nconst canvas=document.getElementById("world"),ctx=canvas.getContext("2d"),mcanvas=document.getElementById("map"),mctx=mcanvas.getContext("2d");
 const W=2400,H=1800,roadsX=[170,570,970,1370,1770,2170],roadsY=[145,515,885,1255,1625],road=100;
 const colors={grass:"#183a3c",road:"#374246",side:"#65706e",line:"#e9d799",water:"#17424c",water2:"#1b5660",mint:"#c4ff6b",pink:"#ff668b",sun:"#ffd36a"};
 let dpr=1,vw=innerWidth,vh=innerHeight,camera={x:0,y:0};
