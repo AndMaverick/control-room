@@ -1,0 +1,19 @@
+{
+  "schema": "proof-gate/v1",
+  "change_id": "refund-policy-v2",
+  "scope": {
+    "allow": [
+      "src/refunds/**",
+      "tests/refunds/**",
+      "docs/refunds/**"
+    ],
+    "deny": [
+      "src/auth/**",
+      "migrations/**",
+      ".github/workflows/**"
+    ]
+  },
+  "required_checks": ["unit", "policy-eval"],
+  "approval_risk_threshold": 2,
+  "required_approvals": ["service-owner", "security-owner"]
+}

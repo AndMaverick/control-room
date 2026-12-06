@@ -1,0 +1,23 @@
+{
+  "schema": "proof-gate/v1",
+  "change_id": "refund-policy-v2",
+  "base": "4f2a9e1",
+  "head": "9c8d711",
+  "risk": 3,
+  "files": [
+    "docs/refunds/rollout.md",
+    "src/refunds/policy.py",
+    "tests/refunds/test_policy.py"
+  ],
+  "checks": {
+    "unit": {
+      "status": "passed",
+      "evidence": "unit.txt"
+    },
+    "policy-eval": {
+      "status": "passed",
+      "evidence": "policy-eval.txt"
+    }
+  },
+  "approvals": ["service-owner", "security-owner"]
+}

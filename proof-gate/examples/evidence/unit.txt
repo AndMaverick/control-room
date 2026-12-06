@@ -1,0 +1,3 @@
+SYNTHETIC EXAMPLE EVIDENCE
+Job: refund-policy / unit
+Result: passed
