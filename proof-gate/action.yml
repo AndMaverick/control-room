@@ -1,0 +1,48 @@
+name: ProofGate
+description: Make every AI-generated pull request earn its merge
+inputs:
+  contract:
+    description: Path to the trusted ProofGate contract JSON
+    required: true
+  change:
+    description: Path to the change manifest JSON
+    required: true
+  evidence-dir:
+    description: Directory containing required evidence files
+    required: true
+  base-ref:
+    description: Pull request base commit SHA
+    required: true
+  head-ref:
+    description: Pull request head commit SHA
+    required: true
+  format:
+    description: Output format, text or json
+    required: false
+    default: text
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install ProofGate
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --no-deps "$GITHUB_ACTION_PATH"
+    - name: Evaluate merge contract
+      shell: bash
+      env:
+        PROOF_GATE_CONTRACT: ${{ inputs.contract }}
+        PROOF_GATE_CHANGE: ${{ inputs.change }}
+        PROOF_GATE_EVIDENCE: ${{ inputs.evidence-dir }}
+        PROOF_GATE_BASE: ${{ inputs.base-ref }}
+        PROOF_GATE_HEAD: ${{ inputs.head-ref }}
+        PROOF_GATE_FORMAT: ${{ inputs.format }}
+      run: >-
+        proof-gate evaluate
+        --contract "$PROOF_GATE_CONTRACT"
+        --change "$PROOF_GATE_CHANGE"
+        --evidence-dir "$PROOF_GATE_EVIDENCE"
+        --base-ref "$PROOF_GATE_BASE"
+        --head-ref "$PROOF_GATE_HEAD"
+        --format "$PROOF_GATE_FORMAT"

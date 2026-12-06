@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a0a">
+<title>ProofGate — Make every AI PR earn its merge</title>
+<meta name="description" content="Try ProofGate: a deterministic merge gate that checks whether an AI-generated pull request stayed inside its contract.">
+<style>
+:root{color-scheme:dark;--bg:#090a0a;--panel:#111313;--line:#282b29;--muted:#a6aaa3;--text:#f2f0e8;--gold:#c9a96e;--green:#8ec9a3;--red:#ff927f;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% -8%,#24231d 0,transparent 34rem),var(--bg);color:var(--text);font:16px/1.55 var(--sans)}
+a{color:var(--gold)}button{font:inherit;color:inherit}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center}.brand{font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:700}.header-right{margin-left:auto;font:12px var(--mono);color:var(--muted)}
+.hero{padding:76px 0 52px}.eyebrow{color:var(--gold);font:12px var(--mono);text-transform:uppercase;letter-spacing:.14em}
+h1{font-size:clamp(42px,7vw,78px);letter-spacing:-.055em;line-height:1.02;max-width:900px;margin:18px 0 24px;font-weight:600}.hero p{max-width:62ch;color:#c1c3bc;font-size:18px;margin:0}
+.pill{display:inline-flex;border:1px solid #484335;border-radius:99px;padding:6px 10px;color:var(--gold);font:11px var(--mono);letter-spacing:.06em;margin:0 8px 8px 0}
+.demo{padding:26px;border:1px solid var(--line);background:#0d0f0e;border-radius:14px;box-shadow:0 28px 90px #0007}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.section-head h2{font-size:22px;margin:8px 0 0;letter-spacing:-.03em}.section-head p{color:var(--muted);font:12px var(--mono);margin:0}
+.scenarios{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}.scenario{border:1px solid var(--line);background:#141615;border-radius:8px;padding:10px 13px;cursor:pointer;color:#d9dbd4;font-size:13px}.scenario:hover{border-color:#67604d}.scenario[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#1d1a14}
+.columns{display:grid;grid-template-columns:1.06fr .94fr;gap:16px}.panel{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:20px;min-width:0}.label{font:11px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}.change-title{font-size:18px;margin:8px 0 4px}.subtle{font-size:13px;color:var(--muted);margin:0}
+.file-list,.check-list,.approval-list{list-style:none;margin:14px 0 0;padding:0}.file-list li,.check-list li,.approval-list li{display:flex;align-items:center;gap:10px;border-top:1px solid #222523;padding:11px 0;font:12px var(--mono);overflow-wrap:anywhere}.file-list li:first-child,.check-list li:first-child,.approval-list li:first-child{border-top:0}.path{color:#dddcd4}.tag{margin-left:auto;flex:none;font-size:10px;padding:3px 7px;border-radius:99px;background:#1a2b20;color:var(--green)}.tag.bad{background:#321e1b;color:var(--red)}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.verdict{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:0 0 17px}.decision{font:700 30px var(--mono);letter-spacing:.06em;color:var(--green)}.decision.hold{color:var(--red)}.decision-note{font-size:12px;color:var(--muted);text-align:right;max-width:190px}
+.findings{min-height:112px;margin-top:13px}.finding{display:flex;gap:10px;margin:9px 0;font-size:13px;color:#ddd}.bullet{color:var(--red);font:12px var(--mono)}.finding.ok .bullet{color:var(--green)}
+.receipt{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}.receipt code{display:block;overflow-wrap:anywhere;margin-top:8px;color:var(--gold);font:11px/1.6 var(--mono)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.action{cursor:pointer;border:1px solid #46483f;background:#171917;border-radius:7px;padding:9px 12px;font-size:12px}.action:hover{border-color:var(--gold);color:var(--gold)}.action.primary{background:var(--gold);border-color:var(--gold);color:#17140e;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}.step{border-top:1px solid #35372f;padding-top:10px;color:var(--muted);font:11px/1.5 var(--mono)}.step b{display:block;color:#e7e4d8;font-weight:500;margin-bottom:4px}
+.note{font-size:12px;color:var(--muted);margin:18px 0 0;max-width:92ch}.bottom{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:38px 0 56px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.hero{padding:54px 0 38px}.columns{grid-template-columns:1fr}.demo{padding:15px}.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.header-right{font-size:10px}.section-head{align-items:start;flex-direction:column}.decision-note{text-align:left}}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="display:flex;align-items:center;width:100%"><a class="brand" href="README.md" style="text-decoration:none">AndMaverick / ProofGate</a><span class="header-right">RUNS LOCALLY IN YOUR BROWSER · NO MODEL · NO UPLOAD</span></div></header>
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow">A merge gate for agent-written code</div>
+<h1>Make every AI-generated pull request earn its merge.</h1>
+<p>Choose a change. ProofGate checks its scope, required evidence, and approvals, then gives reviewers a reasoned PASS or HOLD with a receipt they can keep.</p>
+<div style="margin-top:22px"><span class="pill">DETERMINISTIC</span><span class="pill">MODEL-AGNOSTIC</span><span class="pill">OFFLINE DEMO</span></div>
+</section>
+<section class="demo" aria-labelledby="demo-title">
+<div class="section-head"><div><div class="eyebrow">Try the gate</div><h2 id="demo-title">One pull request. Four possible outcomes.</h2></div><p>SELECT A SCENARIO</p></div>
+<div class="scenarios" role="group" aria-label="Change scenario">
+<button class="scenario" data-case="clean" aria-pressed="true">Clean change</button>
+<button class="scenario" data-case="scope" aria-pressed="false">Scope breach</button>
+<button class="scenario" data-case="evidence" aria-pressed="false">Missing evidence</button>
+<button class="scenario" data-case="approval" aria-pressed="false">Missing approval</button>
+</div>
+<div class="columns">
+<div class="panel">
+<div class="label">Change contract · refund-policy-v2</div>
+<div class="change-title" id="change-title">Update refund policy copy and rules</div>
+<p class="subtle" id="change-summary">The proposed files fit the approved scope.</p>
+<ul class="file-list" id="files"></ul>
+<div class="two">
+<div><div class="label">Required checks</div><ul class="check-list" id="checks"></ul></div>
+<div><div class="label">Risk approvals</div><ul class="approval-list" id="approvals"></ul></div>
+</div>
+</div>
+<div class="panel">
+<div class="verdict"><div class="decision" id="decision">PASS</div><div class="decision-note" id="decision-note">All declared conditions are present.</div></div>
+<div class="findings" id="findings" aria-live="polite"></div>
+<div class="receipt"><div class="label">Review receipt fingerprint</div><code id="fingerprint">Building local receipt…</code></div>
+<div class="actions"><button class="action primary" id="download">Download receipt JSON</button><button class="action" id="copy">Copy summary</button></div>
+</div>
+</div>
+<div class="steps">
+<div class="step"><b>01 · Contract</b>Load allowed paths and merge conditions.</div>
+<div class="step"><b>02 · Scope</b>Compare every changed path.</div>
+<div class="step"><b>03 · Evidence</b>Check required results and approvals.</div>
+<div class="step"><b>04 · Receipt</b>Fingerprint the decision inputs.</div>
+</div>
+<p class="note">This demo uses synthetic data in this browser tab. It shows the decision logic, not evidence from a real repository. The CLI hashes supplied evidence files; protected CI and GitHub review rules must establish that checks ran and approvals came from the right people.</p>
+</section>
+<div class="bottom"><span>ProofGate · Part of the AndMaverick Control Room</span><span><a href="https://github.com/AndMaverick/control-room/tree/main/proof-gate">Read the code and install the CLI →</a></span></div>
+</main>
+<script>
+const scenarios = {
+ clean: {
+  title:"Update refund policy copy and rules",
+  summary:"The proposed files fit the approved scope.",
+  files:["src/refunds/policy.py","tests/refunds/test_policy.py","docs/refunds/rollout.md"],
+  checks:{unit:true,"policy-eval":true},
+  approvals:{"service-owner":true,"security-owner":true}
+ },
+ scope: {
+  title:"Update refund policy and release workflow",
+  summary:"The agent also changed a protected workflow file.",
+  files:["src/refunds/policy.py","tests/refunds/test_policy.py",".github/workflows/release.yml"],
+  checks:{unit:true,"policy-eval":true},
+  approvals:{"service-owner":true,"security-owner":true}
+ },
+ evidence: {
+  title:"Update refund policy rules",
+  summary:"A required policy evaluation has no evidence attached.",
+  files:["src/refunds/policy.py","tests/refunds/test_policy.py"],
+  checks:{unit:true,"policy-eval":false},
+  approvals:{"service-owner":true,"security-owner":true}
+ },
+ approval: {
+  title:"Update refund policy rules",
+  summary:"The change is high risk and lacks the security owner's approval.",
+  files:["src/refunds/policy.py","tests/refunds/test_policy.py"],
+  checks:{unit:true,"policy-eval":true},
+  approvals:{"service-owner":true,"security-owner":false}
+ }
+};
+const allow=["src/refunds/**","tests/refunds/**","docs/refunds/**"];
+const deny=["src/auth/**","migrations/**",".github/workflows/**"];
+let activeReceipt=null;
+function matches(path,patterns){return patterns.some(pattern=>{const prefix=pattern.replace(/\*\*$/,"");return path.startsWith(prefix)})}
+function evaluate(data){
+ const findings=[];
+ data.files.forEach(path=>{
+  if(matches(path,deny)) findings.push({code:"PG202",message:"Denied path: "+path});
+  else if(!matches(path,allow)) findings.push({code:"PG201",message:"Outside allowed scope: "+path});
+ });
+ ["unit","policy-eval"].forEach(name=>{
+  if(!data.checks[name]) findings.push({code:"PG301",message:"Required check lacks passed evidence: "+name});
+ });
+ Object.keys(data.approvals).forEach(name=>{
+  if(!data.approvals[name]) findings.push({code:"PG401",message:"Missing approval: "+name});
+ });
+ return findings;
+}
+function safe(text){return String(text).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
+async function fingerprint(value){
+ const bytes=new TextEncoder().encode(JSON.stringify(value));
+ if(!window.crypto||!crypto.subtle)return "Unavailable in this browser context";
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function render(key){
+ const data=scenarios[key];
+ const findings=evaluate(data);
+ const pass=findings.length===0;
+ document.querySelectorAll(".scenario").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.case===key)));
+ document.getElementById("change-title").textContent=data.title;
+ document.getElementById("change-summary").textContent=data.summary;
+ document.getElementById("files").innerHTML=data.files.map(path=>{const ok=matches(path,allow)&&!matches(path,deny);return '<li><span class="path">'+safe(path)+'</span><span class="tag '+(ok?"":"bad")+'">'+(ok?"IN SCOPE":"BLOCKED")+"</span></li>"}).join("");
+ document.getElementById("checks").innerHTML=["unit","policy-eval"].map(name=>'<li><span>'+safe(name)+'</span><span class="tag '+(data.checks[name]?"":"bad")+'">'+(data.checks[name]?"EVIDENCE":"MISSING")+"</span></li>").join("");
+ document.getElementById("approvals").innerHTML=Object.keys(data.approvals).map(name=>'<li><span>'+safe(name)+'</span><span class="tag '+(data.approvals[name]?"":"bad")+'">'+(data.approvals[name]?"RECORDED":"MISSING")+"</span></li>").join("");
+ const decision=document.getElementById("decision");
+ decision.textContent=pass?"PASS":"HOLD";
+ decision.classList.toggle("hold",!pass);
+ document.getElementById("decision-note").textContent=pass?"All declared conditions are present.":"Merge is blocked until every finding is resolved.";
+ document.getElementById("findings").innerHTML=pass?'<div class="finding ok"><span class="bullet">✓</span><span>Paths, evidence, and risk approvals satisfy the contract.</span></div>':findings.map(item=>'<div class="finding"><span class="bullet">×</span><span><b>'+safe(item.code)+'</b> · '+safe(item.message)+'</span></div>').join("");
+ const receipt={schema:"proof-gate/demo-v1",decision:pass?"PASS":"HOLD",change_id:"refund-policy-v2",scenario:key,files:[...data.files].sort(),checks:data.checks,approvals:data.approvals,findings};
+ const hash=await fingerprint(receipt);
+ receipt.fingerprint=hash;
+ activeReceipt=receipt;
+ document.getElementById("fingerprint").textContent="sha256:"+hash;
+}
+document.querySelectorAll(".scenario").forEach(button=>button.addEventListener("click",()=>render(button.dataset.case)));
+document.getElementById("download").addEventListener("click",()=>{
+ if(!activeReceipt)return;
+ const blob=new Blob([JSON.stringify(activeReceipt,null,2)+"\n"],{type:"application/json"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="proof-gate-receipt.json";link.click();URL.revokeObjectURL(url);
+});
+document.getElementById("copy").addEventListener("click",async()=>{
+ if(!activeReceipt)return;
+ const summary=activeReceipt.decision+" · "+activeReceipt.change_id+" · sha256:"+activeReceipt.fingerprint;
+ try{await navigator.clipboard.writeText(summary);document.getElementById("copy").textContent="Copied"}
+ catch{document.getElementById("copy").textContent=summary}
+});
+render("clean");
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@ import fnmatch
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Iterable
 
 
 SCHEMA = "proof-gate/v1"
@@ -80,8 +80,16 @@ def evaluate(
     contract: dict[str, Any],
     change: dict[str, Any],
     evidence_dir: str | Path,
+    *,
+    changed_files: Iterable[str] | None = None,
+    base_ref: str | None = None,
+    head_ref: str | None = None,
 ) -> dict[str, Any]:
-    """Evaluate a change and return a stable, JSON-serializable receipt."""
+    """Evaluate a change and return a stable, JSON-serializable receipt.
+
+    When changed_files is provided, it overrides any file list in the change
+    manifest. The GitHub Action supplies this list directly from git diff.
+    """
     findings: list[dict[str, str]] = []
     evidence_records: dict[str, dict[str, str]] = {}
 
@@ -101,8 +109,9 @@ def evaluate(
     allow = [_safe_relative(x, "scope.allow entry", glob=True) for x in _string_list(scope.get("allow"), "scope.allow")]
     deny = [_safe_relative(x, "scope.deny entry", glob=True) for x in _string_list(scope.get("deny", []), "scope.deny")]
 
-    raw_files = _string_list(change.get("files"), "change.files")
-    files = sorted(_safe_relative(path, "change.files entry") for path in raw_files)
+    file_source = list(changed_files) if changed_files is not None else change.get("files")
+    raw_files = _string_list(file_source, "changed files")
+    files = sorted(_safe_relative(path, "changed file") for path in raw_files)
     if not files:
         findings.append(_finding("PG102", "change.files is empty"))
 
@@ -156,8 +165,8 @@ def evaluate(
         "schema": SCHEMA,
         "decision": decision,
         "change_id": change_id,
-        "base": change.get("base"),
-        "head": change.get("head"),
+        "base": base_ref if base_ref is not None else change.get("base"),
+        "head": head_ref if head_ref is not None else change.get("head"),
         "risk": risk,
         "files": files,
         "evidence": evidence_records,

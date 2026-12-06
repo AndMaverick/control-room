@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -12,24 +14,61 @@ from .core import ContractError, evaluate, load_json
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="proof-gate", description="Check an agent change against a deterministic contract.")
+    parser = argparse.ArgumentParser(
+        prog="proof-gate",
+        description="Check an agent change against a deterministic contract.",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("evaluate", help="evaluate scope, required evidence, and approvals")
     run.add_argument("--contract", required=True, type=Path)
     run.add_argument("--change", required=True, type=Path)
     run.add_argument("--evidence-dir", required=True, type=Path)
+    run.add_argument("--base-ref", help="Git base ref; changed paths come from git diff")
+    run.add_argument("--head-ref", help="Git head ref; changed paths come from git diff")
     run.add_argument("--format", choices=("text", "json"), default="text")
     run.add_argument("--output", type=Path, help="write the complete receipt to this path")
     return parser
 
 
+def _git_changed_files(base_ref: str, head_ref: str) -> list[str]:
+    for label, ref in (("base", base_ref), ("head", head_ref)):
+        if not re.fullmatch(r"[A-Za-z0-9._/-]+", ref) or ref.startswith("-") or ".." in ref:
+            raise ContractError(f"{label} ref contains unsupported characters")
+    try:
+        result = subprocess.run(
+            ["git", "diff", "--name-only", "-z", f"{base_ref}...{head_ref}", "--"],
+            check=False,
+            capture_output=True,
+        )
+    except OSError as exc:
+        raise ContractError(f"could not start git: {exc}") from exc
+    if result.returncode:
+        detail = result.stderr.decode("utf-8", "replace").strip()
+        raise ContractError(f"git diff failed: {detail or result.returncode}")
+    try:
+        return [path.decode("utf-8") for path in result.stdout.split(b"\0") if path]
+    except UnicodeDecodeError as exc:
+        raise ContractError("a changed path is not valid UTF-8") from exc
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if bool(args.base_ref) != bool(args.head_ref):
+        print("proof-gate: --base-ref and --head-ref must be supplied together", file=sys.stderr)
+        return 2
     try:
+        contract = load_json(args.contract)
+        change = load_json(args.change)
+        changed_files = None
+        if args.base_ref:
+            changed_files = _git_changed_files(args.base_ref, args.head_ref)
         receipt = evaluate(
-            load_json(args.contract),
-            load_json(args.change),
+            contract,
+            change,
             args.evidence_dir,
+            changed_files=changed_files,
+            base_ref=args.base_ref,
+            head_ref=args.head_ref,
         )
     except ContractError as exc:
         print(f"proof-gate: {exc}", file=sys.stderr)

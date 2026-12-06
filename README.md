@@ -18,7 +18,9 @@ Two more rooms share the same identity: **The Receipts** (an archive of public p
 
 ## ProofGate
 
-[ProofGate](proof-gate/README.md) is a deterministic merge gate for agent-produced changes. It checks changed paths against a scope contract, requires evidence files and risk-based approval declarations, and emits an offline PASS/HOLD receipt with a reproducible fingerprint.
+**Make every AI-generated pull request earn its merge.** [Try the live demo](https://andmaverick.github.io/control-room/proof-gate/demo.html).
+
+[ProofGate](proof-gate/README.md) checks whether the actual Git diff stayed inside its approved scope, then produces a PASS/HOLD receipt reviewers can keep.
 
 ## Honest by construction
 
